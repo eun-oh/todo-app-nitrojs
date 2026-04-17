@@ -3,10 +3,18 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite dev",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun run server/db/migrate.ts",
+    "db:studio": "drizzle-kit studio"
   },
   "devDependencies": {
+    "@types/bun": "^1.3.12",
+    "drizzle-kit": "^0.31.10",
     "nitro": "latest",
     "vite": "latest"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2"
   }
 }
