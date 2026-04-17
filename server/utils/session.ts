@@ -16,8 +16,8 @@ export function hashSessionToken(token: string): string {
 }
 
 export type SessionValidation =
-  | { session: Session; user: User }
-  | { session: null; user: null };
+  | { session: Session; user: User; refreshed: boolean }
+  | { session: null; user: null; refreshed: false };
 
 export async function createSession(db: Db, userId: string): Promise<{ token: string; session: Session }> {
   const token = generateSessionToken();
@@ -41,22 +41,24 @@ export async function validateSessionToken(db: Db, token: string): Promise<Sessi
     where: eq(sessions.id, id),
     with: { user: true },
   });
-  if (!row) return { session: null, user: null };
+  if (!row) return { session: null, user: null, refreshed: false };
 
   const now = Date.now();
   if (row.expiresAt.getTime() <= now) {
     await db.delete(sessions).where(eq(sessions.id, id));
-    return { session: null, user: null };
+    return { session: null, user: null, refreshed: false };
   }
 
   let expiresAt = row.expiresAt;
+  let refreshed = false;
   if (row.expiresAt.getTime() - now < SESSION_REFRESH_THRESHOLD_MS) {
     expiresAt = new Date(now + SESSION_DURATION_MS);
     await db.update(sessions).set({ expiresAt }).where(eq(sessions.id, id));
+    refreshed = true;
   }
 
   const { user, ...sessionCols } = row;
-  return { session: { ...sessionCols, expiresAt }, user };
+  return { session: { ...sessionCols, expiresAt }, user, refreshed };
 }
 
 export async function invalidateSession(db: Db, token: string): Promise<void> {

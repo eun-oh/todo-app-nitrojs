@@ -128,6 +128,7 @@ describe("validateSessionToken", () => {
 
     const result = await validateSessionToken(db, token);
     expect(result.session).not.toBeNull();
+    expect(result.refreshed).toBe(true);
 
     const expected = Date.now() + SESSION_DURATION_MS;
     const delta = Math.abs(result.session!.expiresAt.getTime() - expected);
@@ -141,6 +142,7 @@ describe("validateSessionToken", () => {
 
     const result = await validateSessionToken(db, token);
     expect(result.session).not.toBeNull();
+    expect(result.refreshed).toBe(false);
     expect(result.session!.expiresAt.getTime()).toBe(originalExpiry);
   });
 });
