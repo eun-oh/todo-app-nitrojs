@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1776390761095,
+      "tag": "0000_mature_the_twelve",
+      "breakpoints": true
+    }
+  ]
+}
